@@ -1,0 +1,273 @@
+<Window x:Class="Chat.Client.Wpf.GroupCreationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tạo nhóm"
+        Height="560" Width="560"
+        MinHeight="480" MinWidth="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{DynamicResource WindowBackgroundBrush}">
+
+    <Window.Resources>
+        <!-- M5-T1: theme-aware styles (same semantic brushes as
+             ConversationListWindow — no hardcoded colors, Dark/Light
+             safe). -->
+        <Style TargetType="Button">
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                        Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background"
+                    Value="{DynamicResource SecondaryButtonBackgroundBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource SecondaryButtonForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource SecondaryButtonBorderBrush}"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background"
+                    Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource InputBorderBrush}"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Round 5 issue 2: ONE form with group name + member search
+             + selected members visible simultaneously. The group is
+             created ONLY when the user clicks "Tạo nhóm" — opening
+             the window, searching or selecting members never creates
+             anything. -->
+        <TextBlock Grid.Row="0"
+                   Text="Tạo nhóm"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   Margin="0,0,0,14"/>
+
+        <!-- SECTION A: group name -->
+        <TextBlock Grid.Row="1"
+                   Text="Tên nhóm"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="0,0,0,4"/>
+
+        <TextBox Grid.Row="2"
+                 x:Name="GroupNameBox"
+                 MaxLength="100"
+                 ToolTip="1–100 ký tự"
+                 AutomationProperties.AutomationId="GroupNameBox"/>
+
+        <!-- SECTION B: member search -->
+        <TextBlock Grid.Row="3"
+                   Text="Thêm thành viên"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="0,14,0,4"/>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     x:Name="SearchBox"
+                     KeyDown="SearchBox_KeyDown"
+                     ToolTip="Nhập một phần tên đăng nhập hoặc tên hiển thị"
+                     AutomationProperties.AutomationId="GroupMemberSearchBox"/>
+
+            <Button Grid.Column="1"
+                    x:Name="SearchUsersButton"
+                    Content="Tìm"
+                    Margin="8,0,0,0"
+                    Padding="14,6"
+                    Click="SearchUsersButton_Click"
+                    AutomationProperties.AutomationId="GroupMemberSearchButton"/>
+        </Grid>
+
+        <TextBlock Grid.Row="5"
+                   x:Name="SearchStatusText"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   FontSize="11"
+                   Margin="0,4,0,4"
+                   TextWrapping="Wrap"
+                   Visibility="Collapsed"
+                   AutomationProperties.AutomationId="GroupSearchStatus"/>
+
+        <!-- Search results: scrollable, one Add button per row. -->
+        <ListBox Grid.Row="6"
+                 x:Name="SearchResultsList"
+                 Background="{DynamicResource ListBackgroundBrush}"
+                 Foreground="{DynamicResource PrimaryTextBrush}"
+                 BorderBrush="{DynamicResource ListBorderBrush}"
+                 BorderThickness="1"
+                 Margin="0,0,0,10"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 Visibility="Collapsed"
+                 AutomationProperties.AutomationId="GroupSearchResultsList">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Width="26" Height="26"
+                                CornerRadius="13"
+                                Background="{DynamicResource AvatarPlaceholderBrush}"
+                                Margin="0,0,8,0">
+                            <TextBlock Text="{Binding Initial}"
+                                       FontWeight="Bold"
+                                       FontSize="12"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center">
+                            <!-- R7.2-02: Display Name ONLY — the login
+                                 username is never shown in the invite
+                                 search results. -->
+                            <TextBlock Text="{Binding DisplayLabel}"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2"
+                                Content="Thêm"
+                                Padding="10,4"
+                                VerticalAlignment="Center"
+                                Tag="{Binding}"
+                                Click="AddRowButton_Click"
+                                AutomationProperties.AutomationId="GroupAddMemberRowButton"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- SECTION C: selected members -->
+        <TextBlock Grid.Row="7"
+                   Text="Thành viên đã chọn"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="0,0,0,4"/>
+
+        <ListBox Grid.Row="8"
+                 x:Name="SelectedMembersList"
+                 Background="{DynamicResource ListBackgroundBrush}"
+                 Foreground="{DynamicResource PrimaryTextBrush}"
+                 BorderBrush="{DynamicResource ListBorderBrush}"
+                 BorderThickness="1"
+                 MaxHeight="130"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.AutomationId="GroupSelectedMembersList">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding DisplayLabel}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                        <Button Grid.Column="1"
+                                Content="✕"
+                                Padding="8,2"
+                                VerticalAlignment="Center"
+                                ToolTip="Xóa khỏi danh sách"
+                                AutomationProperties.Name="Xóa khỏi danh sách"
+                                Tag="{Binding}"
+                                Click="RemoveSelectedButton_Click"
+                                AutomationProperties.AutomationId="GroupRemoveSelectedButton"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Status + bottom buttons -->
+        <StackPanel Grid.Row="8"
+                    VerticalAlignment="Bottom"
+                    Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       FontSize="12"
+                       Margin="0,0,0,8"
+                       TextWrapping="Wrap"
+                       AutomationProperties.AutomationId="GroupCreationStatus"/>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <Button x:Name="CreateGroupButton"
+                        Content="Tạo nhóm"
+                        Padding="14,6"
+                        Click="CreateGroupButton_Click"
+                        AutomationProperties.AutomationId="CreateGroupButton"/>
+                <Button Content="Hủy"
+                        Margin="8,0,0,0"
+                        Padding="14,6"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        IsCancel="True"
+                        Click="CloseButton_Click"
+                        AutomationProperties.AutomationId="CloseGroupCreationButton"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
