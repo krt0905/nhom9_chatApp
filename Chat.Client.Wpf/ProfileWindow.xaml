@@ -1,0 +1,268 @@
+<Window x:Class="Chat.Client.Wpf.ProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hồ sơ người dùng"
+        Height="520" Width="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource WindowBackgroundBrush}">
+
+    <Window.Resources>
+        <!-- M3-T5: theme-aware implicit styles. -->
+        <Style TargetType="Button">
+            <Setter Property="Background"
+                    Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource AccentForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                        Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                        Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background"
+                    Value="{DynamicResource SecondaryButtonBackgroundBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource SecondaryButtonForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource SecondaryButtonBorderBrush}"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background"
+                    Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource InputBorderBrush}"/>
+            <Setter Property="CaretBrush"
+                    Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   x:Name="TitleText"
+                   Text="Hồ sơ"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   Margin="0,0,0,14"/>
+
+        <!-- M3-T4: avatar display + upload/remove (own profile only). -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,12">
+            <Border Width="96"
+                    Height="96"
+                    CornerRadius="8"
+                    Background="{DynamicResource AvatarPlaceholderBrush}"
+                    BorderBrush="{DynamicResource AvatarPlaceholderBorderBrush}"
+                    BorderThickness="1">
+                <Image x:Name="AvatarImage"
+                       Stretch="UniformToFill"
+                       ClipToBounds="True"/>
+            </Border>
+            <StackPanel Margin="12,0,0,0"
+                        VerticalAlignment="Center">
+                <Button x:Name="UploadAvatarButton"
+                        Content="Tải ảnh đại diện..."
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="UploadAvatarButton_Click"/>
+                <!-- M3-T4 final verification: avatar removal is NOT part
+                     of P0; the button stays hidden until an approved
+                     decision adds the feature. -->
+                <Button x:Name="RemoveAvatarButton"
+                        Content="Xóa ảnh đại diện"
+                        Padding="10,5"
+                        Visibility="Collapsed"
+                        Click="RemoveAvatarButton_Click"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- R7.2-02: the login username is shown ONLY on the user's
+             OWN profile. When viewing ANOTHER user the row is
+             collapsed — other users' usernames are never displayed
+             (label, field, tooltip or accessibility name). -->
+        <TextBlock Grid.Row="2"
+                   x:Name="UsernameLabel"
+                   Text="Tên đăng nhập (không thể thay đổi):"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="0,0,0,4"/>
+
+        <TextBox Grid.Row="3"
+                 x:Name="UsernameBox"
+                 IsReadOnly="True"
+                 IsEnabled="False"
+                 Padding="8"
+                 Margin="0,0,0,12"
+                 Background="{DynamicResource InputDisabledBackgroundBrush}"/>
+
+        <TextBlock Grid.Row="4"
+                   Text="Tên hiển thị:"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="0,0,0,4"/>
+
+        <!-- Compact display-name row: flexible TextBox + the save
+             button on the same line. The button keeps the existing
+             SaveButton_Click handler (display name only). -->
+        <Grid Grid.Row="5"
+              Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     x:Name="DisplayNameBox"
+                     MaxLength="100"
+                     Padding="8"
+                     VerticalAlignment="Center"/>
+            <Button Grid.Column="1"
+                    x:Name="SaveButton"
+                    Content="Lưu"
+                    Padding="14,7"
+                    FontWeight="SemiBold"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    Click="SaveButton_Click"/>
+        </Grid>
+
+        <!-- Biology section (friends-only visibility enforced
+             server-side). The summary rows show the stored values or
+             "Chưa có dữ liệu"; the owner edits them in a separate
+             dialog via the Sửa button. For ANOTHER user the section
+             shows only what the server authorized (empty when the
+             viewer is not an accepted friend with sharing on). -->
+        <StackPanel Grid.Row="6"
+                    x:Name="BiologySection"
+                    Margin="0,6,0,0">
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Biology"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                <Button Grid.Column="1"
+                        x:Name="EditBiologyButton"
+                        Content="Sửa"
+                        Padding="10,3"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="EditBiologyButton_Click"/>
+            </Grid>
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Ngày sinh:"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="BirthDateValue"
+                           Text="Chưa có dữ liệu"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Giới tính:"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="GenderValue"
+                           Text="Chưa có dữ liệu"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Địa chỉ:"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="AddressValue"
+                           Text="Chưa có dữ liệu"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="Số điện thoại:"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <TextBlock Grid.Column="1"
+                           x:Name="PhoneValue"
+                           Text="Chưa có dữ liệu"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </StackPanel>
+
+        <TextBlock Grid.Row="7"
+                   x:Name="StatusText"
+                   Foreground="{DynamicResource ErrorTextBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,4,0,0"/>
+
+        <StackPanel Grid.Row="8"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,12,0,0">
+            <Button Content="Đóng"
+                    Padding="14,7"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>
