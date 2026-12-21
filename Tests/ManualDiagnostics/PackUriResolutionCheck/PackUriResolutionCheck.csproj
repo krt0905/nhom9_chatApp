@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The built WPF app whose embedded reaction assets are under
+         test. ProjectReference always resolves; the runtime check in
+         Program.cs still loads the DLL from obj/buildcheck. -->
+    <ProjectReference Include="..\..\..\src\Chat.Client.Wpf\Chat.Client.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>

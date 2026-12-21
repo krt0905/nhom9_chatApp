@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Chat.Client.Wpf\Chat.Client.Wpf.csproj" />
+  </ItemGroup>
+
+  <!-- Two diagnostics share this project, each with its own Main:
+       run one at a time by excluding the other's entry point. -->
+  <ItemGroup>
+    <Compile Remove="Program.cs" Condition="'$(Diagnostic)' != 'scrollbar'" />
+  </ItemGroup>
+
+</Project>
